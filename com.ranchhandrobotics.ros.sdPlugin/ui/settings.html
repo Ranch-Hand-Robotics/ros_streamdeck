@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>ROS 2 Settings</title>
+    <style>
+      body {
+        background: #2d2d2d;
+        color: #eee;
+        font: 13px sans-serif;
+        padding: 12px;
+      }
+      label {
+        display: block;
+        margin-top: 12px;
+      }
+      input,
+      select,
+      textarea {
+        box-sizing: border-box;
+        width: 100%;
+        margin-top: 4px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .warning {
+        color: #ffb0a0;
+      }
+      #status {
+        min-height: 2em;
+      }
+      details {
+        margin-top: 14px;
+        border-top: 1px solid #555;
+        padding-top: 10px;
+      }
+      summary {
+        cursor: pointer;
+      }
+      fieldset {
+        margin-top: 12px;
+        border: 1px solid #555;
+      }
+    </style>
+  </head>
+  <body>
+    <p id="connectionSummary">Loading shared connection...</p>
+    <p id="actionHelp"></p>
+    <label id="robotIdLabel"
+      >Robot<select id="robotId">
+        <option value="">Cycle robots on press</option>
+      </select></label
+    >
+    <fieldset id="native">
+      <legend>This button</legend>
+      <label>Display label<input id="label" /></label>
+      <label id="operationLabel"
+        >Operation<select id="operation"></select
+      ></label>
+      <label
+        >Configuration (JSON object)<textarea
+          id="config"
+          rows="6"
+          placeholder="{}"
+        ></textarea>
+      </label>
+    </fieldset>
+    <label id="appLabel"
+      >Application<select id="app">
+        <option value="rviz2">RViz2</option>
+        <option value="rqt">rqt</option>
+        <option value="gazebo">Gazebo (gz sim; install separately)</option>
+      </select></label
+    >
+    <label id="argsLabel"
+      >Arguments (JSON string array; excludes executable)<textarea
+        id="args"
+        rows="4"
+        placeholder='["node","list"]'
+      ></textarea>
+    </label>
+    <label id="nav2ServiceLabel"
+      >Nav2 manager service (blank follows the selected robot)<input
+        id="nav2Service"
+        placeholder="lifecycle_manager_navigation/manage_nodes"
+    /></label>
+    <p class="warning" id="stopWarning">
+      Requests Nav2 lifecycle pause, not a hardware emergency stop. An
+      acknowledgement does not confirm the robot stopped. Local reset never
+      resumes Nav2. Keep an independent hardware emergency stop.
+    </p>
+    <button id="save" disabled>Save button</button>
+    <p id="status" role="status">Connecting...</p>
+    <details id="connectionOptions">
+      <summary>Use a different shared profile</summary>
+      <label id="profileLabel"
+        >Shared profile<select id="profile">
+          <option value="">Default profile</option>
+        </select></label
+      >
+    </details>
+    <details id="sharedSettings">
+      <summary>Manage shared connections &amp; robots</summary>
+      <p>
+        Configure once for all shared-profile buttons. Changes re-latch
+        controls. See docs/controls.md for examples.
+      </p>
+      <label
+        >Connection profiles (JSON array)<textarea
+          id="profiles"
+          rows="8"
+        ></textarea>
+      </label>
+      <label>Default profile ID<input id="defaultProfile" /></label>
+      <label
+        >Robots (JSON array)<textarea id="robots" rows="8"></textarea>
+      </label>
+      <label>Selected robot ID<input id="selectedRobot" /></label>
+      <button id="saveShared" disabled>Save shared settings</button>
+    </details>
+    <script src="settings.js"></script>
+  </body>
+</html>

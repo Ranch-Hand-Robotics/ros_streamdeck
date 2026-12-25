@@ -1,0 +1,36 @@
+{
+  "name": "ros-streamdeck",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Windows ROS 2 Stream Deck plugin using Pixi environments.",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "node scripts\\build.mjs",
+    "check": "tsc --noEmit",
+    "test": "npm run build && tsx --test tests\\*.test.*",
+    "test:ros": "npm run build && tsx --test tests\\*.ros.ts",
+    "format": "prettier --write .",
+    "lint": "prettier --check .",
+    "validate": "streamdeck validate com.ranchhandrobotics.ros.sdPlugin",
+    "link": "streamdeck link com.ranchhandrobotics.ros.sdPlugin",
+    "restart": "streamdeck restart com.ranchhandrobotics.ros",
+    "pack": "streamdeck pack com.ranchhandrobotics.ros.sdPlugin",
+    "doctor": "tsx scripts\\doctor.ts"
+  },
+  "dependencies": {
+    "@elgato/streamdeck": "3.0.9"
+  },
+  "devDependencies": {
+    "@elgato/cli": "1.10.8",
+    "@types/node": "^24.0.0",
+    "@types/ws": "^8.18.2",
+    "esbuild": "0.28.2",
+    "prettier": "^3.0.0",
+    "tsx": "4.23.16",
+    "typescript": "~5.9.3",
+    "ws": "^8.23.1"
+  }
+}

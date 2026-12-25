@@ -1,0 +1,80 @@
+name: Build plugin
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      version:
+        description: Optional four-part Stream Deck version
+        type: string
+        required: false
+        default: ""
+    outputs:
+      version:
+        description: Packaged plugin version
+        value: ${{ jobs.build.outputs.version }}
+      artifact:
+        description: Name of the downloadable build artifact
+        value: ${{ jobs.build.outputs.artifact }}
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    outputs:
+      version: ${{ steps.metadata.outputs.version }}
+      artifact: ${{ steps.metadata.outputs.artifact }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - name: Resolve plugin version
+        id: metadata
+        shell: pwsh
+        env:
+          REQUESTED_VERSION: ${{ inputs.version }}
+        run: |
+          $manifest = Get-Content 'com.ranchhandrobotics.ros.sdPlugin\manifest.json' -Raw | ConvertFrom-Json
+          $version = if ($env:REQUESTED_VERSION) { $env:REQUESTED_VERSION } else { $manifest.Version }
+          if ($version -notmatch '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$') {
+            throw 'Version must have four numeric components, for example 0.1.0.0.'
+          }
+          foreach ($part in $version.Split('.')) {
+            if ([decimal]$part -gt 65535) { throw 'Each version component must be at most 65535.' }
+          }
+          "version=$version" >> $env:GITHUB_OUTPUT
+          "artifact=ros-streamdeck-$env:GITHUB_SHA" >> $env:GITHUB_OUTPUT
+          "PLUGIN_VERSION=$version" >> $env:GITHUB_ENV
+      - name: Install dependencies
+        run: npm.cmd ci
+      - name: Check types
+        run: npm.cmd run check
+      - name: Check formatting
+        run: npm.cmd run lint
+      - name: Build plugin and run regression tests
+        run: npm.cmd test
+      - name: Validate plugin
+        run: npm.cmd run validate
+      - name: Package plugin
+        run: npm.cmd run pack -- --force --version $env:PLUGIN_VERSION --no-update-check
+      - name: Write checksum
+        shell: pwsh
+        run: |
+          $archive = 'com.ranchhandrobotics.ros.streamDeckPlugin'
+          $hash = (Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  $archive" | Set-Content "$archive.sha256" -Encoding ascii
+      - name: Upload installable plugin
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.metadata.outputs.artifact }}
+          path: |
+            com.ranchhandrobotics.ros.streamDeckPlugin
+            com.ranchhandrobotics.ros.streamDeckPlugin.sha256
+          if-no-files-found: error
+          retention-days: 14

@@ -1,0 +1,192 @@
+{
+  "$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
+  "Name": "ROS 2",
+  "UUID": "com.ranchhandrobotics.ros",
+  "Author": "Ranch Hand Robotics",
+  "Version": "0.1.0.0",
+  "Description": "ROS 2 telemetry, services, actions, parameters, workflows, and application controls using Pixi.",
+  "Category": "ROS 2",
+  "CategoryIcon": "imgs/category",
+  "Icon": "imgs/plugin",
+  "CodePath": "bin/plugin.js",
+  "SDKVersion": 3,
+  "Nodejs": {
+    "Version": "24"
+  },
+  "Software": {
+    "MinimumVersion": "7.1"
+  },
+  "OS": [
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    }
+  ],
+  "PropertyInspectorPath": "ui/settings.html",
+  "Actions": [
+    {
+      "UUID": "com.ranchhandrobotics.ros.robot",
+      "Name": "Select ROS Robot",
+      "Icon": "imgs/action",
+      "Controllers": ["Keypad"],
+      "SupportedInMultiActions": false,
+      "SupportedInKeyLogicActions": false,
+      "UserTitleEnabled": false,
+      "States": [
+        {
+          "Image": "imgs/key",
+          "Title": "SELECT ROBOT"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ranchhandrobotics.ros.environment",
+      "Name": "Check ROS Environment",
+      "Icon": "imgs/action",
+      "Controllers": ["Keypad"],
+      "States": [
+        {
+          "Image": "imgs/key",
+          "Title": "CHECK ROS"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ranchhandrobotics.ros.command",
+      "Name": "ROS 2 Command",
+      "Icon": "imgs/action",
+      "Controllers": ["Keypad"],
+      "States": [
+        {
+          "Image": "imgs/key",
+          "Title": "ROS 2 CLI"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ranchhandrobotics.ros.app",
+      "Name": "ROS Application",
+      "Icon": "imgs/action",
+      "Controllers": ["Keypad"],
+      "States": [
+        {
+          "Image": "imgs/key",
+          "Title": "ROS APP"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ranchhandrobotics.ros.stop",
+      "Name": "Nav2 Software Stop (Experimental)",
+      "Icon": "imgs/action",
+      "Controllers": ["Keypad"],
+      "SupportedInMultiActions": false,
+      "SupportedInKeyLogicActions": false,
+      "UserTitleEnabled": false,
+      "Tooltip": "Latches local controls and requests Nav2 lifecycle pause. NOT a safety-rated emergency stop; reset never resumes Nav2.",
+      "States": [
+        {
+          "Image": "imgs/key",
+          "Title": "SOFT STOP",
+          "TitleColor": "#FF5555",
+          "FontStyle": "Bold"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ranchhandrobotics.ros.reset",
+      "Name": "Reset Software Latch (Hold 2s)",
+      "Icon": "imgs/action",
+      "Controllers": ["Keypad"],
+      "SupportedInMultiActions": false,
+      "SupportedInKeyLogicActions": false,
+      "UserTitleEnabled": false,
+      "States": [
+        {
+          "Image": "imgs/key",
+          "Title": "HOLD RESET"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ranchhandrobotics.ros.monitor",
+      "Name": "ROS Monitor",
+      "Icon": "imgs/action",
+      "Controllers": ["Keypad"],
+      "UserTitleEnabled": false,
+      "States": [
+        {
+          "Image": "imgs/key",
+          "Title": "ROS MONITOR"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ranchhandrobotics.ros.control",
+      "Name": "ROS Service / Action / Lifecycle",
+      "Icon": "imgs/action",
+      "Controllers": ["Keypad"],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false,
+      "SupportedInKeyLogicActions": false,
+      "States": [
+        {
+          "Image": "imgs/key",
+          "Title": "ROS CONTROL"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ranchhandrobotics.ros.process",
+      "Name": "Managed Application / Launch / Rosbag",
+      "Icon": "imgs/action",
+      "Controllers": ["Keypad"],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false,
+      "SupportedInKeyLogicActions": false,
+      "States": [
+        {
+          "Image": "imgs/key",
+          "Title": "ROS PROCESS"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ranchhandrobotics.ros.workflow",
+      "Name": "ROS Guided Workflow",
+      "Icon": "imgs/action",
+      "Controllers": ["Keypad"],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false,
+      "SupportedInKeyLogicActions": false,
+      "States": [
+        {
+          "Image": "imgs/key",
+          "Title": "ROS WORKFLOW"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ranchhandrobotics.ros.parameter",
+      "Name": "ROS Parameter Preset / Dial",
+      "Icon": "imgs/action",
+      "Controllers": ["Keypad", "Encoder"],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false,
+      "SupportedInKeyLogicActions": false,
+      "Encoder": {
+        "layout": "$A0",
+        "TriggerDescription": {
+          "Rotate": "Stage a parameter value (does not publish)",
+          "Push": "Apply the staged value and read it back"
+        }
+      },
+      "States": [
+        {
+          "Image": "imgs/key",
+          "Title": "ROS PARAMETER"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+name: Publish release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: New four-part plugin version (for example 0.1.0.0)
+        type: string
+        required: true
+      prerelease:
+        description: Mark as a prerelease
+        type: boolean
+        required: true
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ inputs.version }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    uses: ./.github/workflows/build.yml
+    with:
+      version: ${{ inputs.version }}
+  publish:
+    needs: build
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download verified build
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.build.outputs.artifact }}
+          path: release-assets
+      - name: Publish GitHub release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_VERSION: ${{ needs.build.outputs.version }}
+          RELEASE_COMMIT: ${{ github.sha }}
+          PRERELEASE: ${{ inputs.prerelease }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tag = "v$env:RELEASE_VERSION"
+          $archive = 'release-assets\com.ranchhandrobotics.ros.streamDeckPlugin'
+          $checksum = "$archive.sha256"
+          $expected = ((Get-Content $checksum -Raw).Trim() -split '\s+')[0]
+          if ((Get-FileHash $archive -Algorithm SHA256).Hash -ne $expected) {
+            throw 'Downloaded plugin checksum does not match.'
+          }
+          $refsJson = gh api "repos/$env:GH_REPO/git/matching-refs/tags/$tag"
+          if ($LASTEXITCODE -ne 0) { throw 'Could not check existing release tags.' }
+          $refs = $refsJson | ConvertFrom-Json
+          if ($refs | Where-Object { $_.ref -eq "refs/tags/$tag" }) {
+            throw "Tag $tag already exists. Choose a new version; existing releases are never overwritten."
+          }
+          $arguments = @(
+            'release', 'create', $tag, $archive, $checksum,
+            '--repo', $env:GH_REPO,
+            '--target', $env:RELEASE_COMMIT,
+            '--title', "ROS 2 Stream Deck $env:RELEASE_VERSION",
+            '--generate-notes', '--draft',
+            '--notes', 'Download the .streamDeckPlugin asset and open it in Stream Deck on Windows. ROS/Pixi and the native rclnodejs backend are configured separately; see the README installation instructions. Experimental software stop only, not a hardware emergency stop.'
+          )
+          if ($env:PRERELEASE -eq 'true') { $arguments += '--prerelease' }
+          gh @arguments
+          if ($LASTEXITCODE -ne 0) { throw 'Release creation/upload failed. Inspect any remaining draft before retrying.' }
+          gh release edit $tag --repo $env:GH_REPO --draft=false
+          if ($LASTEXITCODE -ne 0) { throw 'Assets were uploaded, but the release remains a draft.' }
